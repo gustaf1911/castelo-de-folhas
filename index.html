@@ -89,6 +89,8 @@ label>*{color:var(--fg)}
 .prose{white-space:pre-wrap;font:20px/1.7 var(--book);margin:0;overflow-wrap:anywhere}
 .char{background:var(--surface);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
 .char p{margin:0;white-space:pre-wrap}
+.sheet .char{background:var(--bg)}
+.sheet .char h3{margin:0}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;width:max-content;max-width:calc(100% - 32px)}
 .inicio h2{margin:14px 0 8px}
 .inicio h2:first-child{margin-top:4px}
@@ -116,6 +118,8 @@ header #q{border-radius:6px}
 .fl.rosto p,.fl.rosto div,.fl.rosto h1,.fl.rosto h2,.fl.rosto h3{margin:.5em 0;font-size:1.15em;line-height:1.3}
 .fl.rosto .tit{font-size:2.6em!important;font-weight:700;line-height:1.15!important;letter-spacing:.04em;margin-bottom:.7em;text-wrap:balance;overflow-wrap:break-word;hyphens:manual}
 #reader .pv.capa .fl img{width:100%;height:var(--ph);max-height:none;object-fit:contain}
+#fita{position:absolute;top:0;right:max(20px,7%);width:26px;height:54px;z-index:2;pointer-events:none;background:linear-gradient(90deg,#650a19,#8d1227 50%,#650a19);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+.icon.on svg path{fill:currentColor}
 #reader[data-theme-r=light]{--pg:#fcfcfa;--ink:#1d1f22;--hl:#ffdf7e}
 .rhead,.rfoot{display:flex;align-items:center;gap:4px;padding:4px max(8px,env(safe-area-inset-left,0px));min-height:52px}
 .rhead .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;text-align:center}
@@ -292,7 +296,7 @@ function h(tag,props,...kids){
 }
 const ICONS={search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',lido:'M12 3.6L21.4 19.8H2.6ZM8.9 14.9l2.3 2.1 4-5.3',dots:'M12 5h.01M12 12h.01M12 19h.01',x:'M6 6l12 12M18 6L6 18',back:'M15 5l-7 7 7 7',
 home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',lib:'M5 4v16M10 4v16M14 5l5 15',more:'M5 12h.01M12 12h.01M19 12h.01',
-toc:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',type:'M4 19l5-14 5 14M6 14h6M15 19l3-8 3 8M16 16h4',mark:'M7 4h10v16l-5-4-5 4z'};
+toc:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',type:'M4 19l5-14 5 14M6 14h6M15 19l3-8 3 8M16 16h4',mark:'M7 4h10v16l-5-4-5 4z',note:'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',people:'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M16 6.2a2.6 2.6 0 0 1 0 5M17 14.3c2 .5 3.5 2.2 3.5 4.7'};
 function icon(n){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');const p=document.createElementNS(s.namespaceURI,'path');p.setAttribute('d',ICONS[n]);s.append(p);return s}
 const ibtn=(n,label,fn)=>h('button',{class:'icon',type:'button','aria-label':label,title:label,onclick:fn},icon(n));
 const btn=(label,fn,cls='')=>h('button',{class:'btn '+cls,type:'button',onclick:fn},label);
@@ -700,6 +704,18 @@ function openSynopsis(id,voltar){
     voltar?h('div',{class:'acts'},btn('Adicionar personagem',()=>editChar(null),'main'),btn('Colar lista',paste)):null]);
 }
 
+/* personagens dentro da leitura (só nomes e descrições sem spoilers, sem edição) */
+function showChars(b){
+  const lista=()=>b.characters.length?b.characters.map(c=>{
+    const info=h('p',{hidden:true},c.desc||'Sem descrição ainda.');
+    const ver=btn('Descrição',()=>{info.hidden=!info.hidden;ver.textContent=info.hidden?'Descrição':'Esconder';ver.setAttribute('aria-expanded',String(!info.hidden))});
+    ver.setAttribute('aria-expanded','false');
+    return h('article',{class:'char'},h('h3',null,c.name),info,h('div',{class:'acts'},ver));
+  }):[h('p',{class:'empty'},'Nenhum personagem cadastrado ainda. Você pode adicionar em Mais > Gerenciar livros.')];
+  sheet('Personagens',...lista());
+  if(!b.ficha&&!b.characters.length)completar(b).then(()=>{if(b.characters.length&&sheetEl?.querySelector('[role=dialog]')?.getAttribute('aria-label')==='Personagens')showChars(b)}).catch(()=>{});
+}
+
 /* leitor */
 let R=null;
 async function openReader(id){
@@ -712,9 +728,10 @@ async function openReader(id){
   const el=h('div',{id:'reader',class:'clean'});
   const stage=h('div',{id:'stage'});
   const label=h('span',{'aria-live':'polite'});
+  const bm=ibtn('mark','Marcar esta página',()=>alternarMarca()),fitaEl=h('div',{id:'fita','aria-hidden':'true',hidden:true});
   const range=h('input',{id:'seek',class:'ctl',type:'range',min:0,max:1000,'aria-label':'Posição no livro',onchange:e=>seek(e.target.value/1000)});
-  el.append(h('div',{class:'rhead'},ibtn('back','Sair da leitura',closeReader),h('div',{class:'name'},b.title),ibtn('toc','Sumário e busca',showToc),ibtn('mark','Marcadores e notas',showMarks),ibtn('type','Aparência',()=>sheet('Aparência',settings(()=>relayout())))),stage,h('div',{class:'estado'},label,h('span',{id:'pct'})),h('div',{class:'rfoot'},range));
-  const r0=R={b,doc,el,stage,label,range,c:0,page:0,pages:1,zoom:1,busy:false,pdf:b.type==='pdf'};
+  el.append(h('div',{class:'rhead'},ibtn('back','Sair da leitura',closeReader),h('div',{class:'name'},b.title),(b.study?null:ibtn('people','Personagens',()=>showChars(b))),ibtn('toc','Sumário e busca',showToc),bm,(b.type==='pdf'?null:ibtn('note','Anotações',showNotes)),ibtn('type','Aparência',()=>sheet('Aparência',zoomRow(),settings(()=>relayout())))),stage,h('div',{class:'estado'},label,h('span',{id:'pct'})),h('div',{class:'rfoot'},range));
+  const r0=R={b,doc,el,stage,label,range,bm,fita:fitaEl,c:0,page:0,pages:1,zoom:1,busy:false,pdf:b.type==='pdf'};
   el.append(h('div',{id:'luz','aria-hidden':'true'}));aplicarLuz();
   document.body.append(el);
   try{navigator.wakeLock?.request('screen').then(w=>{r0.wl=w}).catch(()=>{})}catch(e){}
@@ -722,6 +739,7 @@ async function openReader(id){
   if(!prefs.dica){prefs.dica=true;savePrefs();toast('Toque no centro da tela para abrir o menu')}
   if(R.pdf){stage.append(h('div',{id:'pdfbox',class:'pdf'}));R.page=Math.min(b.pos?.p||1,doc.numPages)}
   else stage.append(h('div',{id:'view',class:'pv'},h('div',{id:'flow',class:'fl'})));
+  stage.append(fitaEl);
   gestures(stage);
   b.opened=Date.now();
   el.dataset.themeR=prefs.theme;
@@ -789,7 +807,7 @@ function update(prog,pos,end,text){
   const{b,range,label}=R;if(R.preview)end=false;
   const first=end&&!b.done;
   b.progress=prog;b.pos=pos;if(end)b.done=true;
-  range.value=Math.round(prog*1000);label.textContent=text;$('pct').textContent=Math.round(prog*100)+'%';lazySave(b);
+  range.value=Math.round(prog*1000);label.textContent=text;$('pct').textContent=Math.round(prog*100)+'%';lazySave(b);fita();
   if(first)toast('Livro concluído! Marcado como lido.');
 }
 let lsT=null,lsB=null;
@@ -1019,15 +1037,19 @@ function editHl(id){
   const x=R.b.highlights.find(v=>v.id===id);if(!x)return;const t=h('textarea',{id:'note',value:x.note,placeholder:'Sua anotação'});
   sheet('Destaque',h('p',{class:'prose'},'“'+x.text+'”'),t,btn('Salvar anotação',async()=>{x.note=t.value.trim();await save(R.b);closeSheet();toast('Anotação salva')},'main'),btn('Remover destaque',()=>{dropHl(id);closeSheet()},'danger'));
 }
-function showMarks(){
-  const r=R,b=r.b;
-  const go=m=>{closeSheet();r.el.classList.add('clean');if(r.pdf){r.page=m.p;drawPdf()}else loadChapter(m.c,m.a!=null?{offset:m.a}:{f:m.f})};
-  const row=(text,m,del)=>h('div',{class:'item'},h('button',{type:'button',onclick:()=>go(m)},text),ibtn('x','Remover',del));
-  sheet('Marcadores e notas',
-    btn('Marcar esta página',async()=>{const m=r.pdf?{p:r.page,label:'Página '+r.page}:{c:r.c,f:r.page/r.pages,label:Math.round(b.progress*100)+'% do livro'};if(!b.marks.some(x=>x.label===m.label&&x.c===m.c&&x.f===m.f)){b.marks.push({...m,id:uid()});await save(b)}showMarks()},'main'),
-    zoomRow(),
-    h('h3',null,'Marcadores'),b.marks.length?b.marks.map(m=>row(m.label,m,async()=>{b.marks=b.marks.filter(x=>x!==m);await save(b);showMarks()})):h('p',{class:'s'},'Nenhum marcador ainda.'),
-    r.pdf?h('p',{class:'s'},'Destaques e anotações no texto funcionam apenas em EPUB.'):[h('h3',null,'Destaques e anotações'),b.highlights.length?b.highlights.map(x=>row(x.text+(x.note?'\nNota: '+x.note:''),x,()=>{dropHl(x.id);showMarks()})):h('p',{class:'s'},'Selecione um trecho do texto para destacar ou anotar.')]);
+function marcaAtual(){const r=R;return r.b.marks.find(x=>r.pdf?x.p===r.page:(x.c===r.c&&x.f!=null&&Math.round(x.f*r.pages)===r.page))}
+function fita(){const r=R;if(!r||!r.fita)return;const on=!!marcaAtual();r.fita.hidden=!on;r.bm?.classList.toggle('on',on)}
+async function alternarMarca(){
+  const r=R,b=r.b,m=marcaAtual();
+  if(m){b.marks=b.marks.filter(x=>x!==m);toast('Marcador removido')}
+  else{b.marks.push({...(r.pdf?{p:r.page,label:'Página '+r.page}:{c:r.c,f:r.page/r.pages,label:Math.round(b.progress*100)+'% do livro'}),id:uid()});toast('Página marcada')}
+  await save(b);fita();
+}
+function irPara(m){const r=R;closeSheet();r.el.classList.add('clean');if(r.pdf){r.page=m.p;drawPdf()}else loadChapter(m.c,m.a!=null?{offset:m.a}:{f:m.f})}
+function showNotes(){
+  const b=R.b;
+  const row=(text,m,del)=>h('div',{class:'item'},h('button',{type:'button',onclick:()=>irPara(m)},text),ibtn('x','Remover',del));
+  sheet('Anotações',b.highlights.length?b.highlights.map(x=>row(x.text+(x.note?'\nNota: '+x.note:''),x,()=>{dropHl(x.id);showNotes()})):h('p',{class:'s'},'Selecione um trecho do texto para destacar ou anotar.'));
 }
 function zoomRow(){if(!R.pdf)return null;const z=d=>{R.zoom=Math.max(1,Math.min(3,R.zoom+d));drawPdf()};return h('div',{class:'acts'},btn('Diminuir zoom',()=>z(-.25)),btn('Aumentar zoom',()=>z(.25)))}
 async function showToc(){
@@ -1039,7 +1061,8 @@ async function showToc(){
   if(R!==r)return;
   const row=(text,go)=>h('div',{class:'item'},h('button',{type:'button',onclick:()=>{closeSheet();r.el.classList.add('clean');go()}},text));
   const out=h('div'),q=h('input',{id:'find',type:'search',placeholder:'Buscar no livro','aria-label':'Buscar no livro'});
-  const toc=h('div',null,items.length?items.map(i=>row(i.label,i.go)):h('p',{class:'s'},'Este arquivo não tem sumário.'));
+  const marcas=r.b.marks.length?[h('h3',null,'Páginas marcadas'),...r.b.marks.map(m=>h('div',{class:'item'},h('button',{type:'button',onclick:()=>irPara(m)},m.label),ibtn('x','Remover',async()=>{r.b.marks=r.b.marks.filter(x=>x!==m);await save(r.b);fita();showToc()})))]:[];
+  const toc=h('div',null,items.length?items.map(i=>row(i.label,i.go)):h('p',{class:'s'},'Este arquivo não tem sumário.'),...marcas);
   let run=0,timer;
   q.oninput=()=>{clearTimeout(timer);timer=setTimeout(async()=>{
     const mine=++run,term=fold(q.value.trim());out.replaceChildren();toc.hidden=term.length>1;if(term.length<2)return;
