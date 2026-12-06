@@ -259,6 +259,13 @@ header.top.solido{background:var(--bg)}
 #intro button{margin-top:30px;padding:8px 20px;border:1.5px solid #f0f0f0;border-radius:10px;color:#f4f4f4;font-size:14px;font-weight:600;letter-spacing:.25em;text-indent:.25em;background:#ffffff14;transition:opacity .2s ease,transform .2s ease}
 @media (hover:hover){#intro button:hover{opacity:.4}}
 #intro button:active{opacity:.3;transform:scale(.97)}
+/* título fixo e sólido; só a lupa flutua sobre os livros */
+header.top .wrap{gap:0;padding-block:0;min-height:68px}
+header h1.marca{align-self:stretch;display:flex;align-items:center;margin-block:0;margin-inline-start:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline-start:max(16px,env(safe-area-inset-left,0px));background:transparent;text-shadow:0 1px 3px #000,0 0 10px #000;opacity:var(--f,1)}
+header .icon{background:transparent}
+header .caixa-q>.icon,header .wrap>.icon{background:transparent}
+header .wrap>.icon svg{filter:drop-shadow(0 0 3px #000) drop-shadow(0 0 6px #0009)}
+@media (hover:hover){header .wrap>.icon:hover{background:#ffffff1f}}
 </style>
 
 </head>
@@ -601,12 +608,13 @@ function openSerie(nome){
 }
 const addBtn=()=>btn('Adicionar livros',()=>$('pick').click(),'main');
 const emptyShelf=()=>h('div',{class:'panel'},h('h3',null,'Sua estante está vazia'),h('p',null,'Adicione arquivos EPUB ou PDF do seu aparelho. Eles ficam salvos neste navegador.'),h('div',{class:'acts'},addBtn(),btn('Ver um livro de exemplo',addSample)));
+function esmaecer(){const t=$('scroll').scrollTop;document.querySelector('header.top')?.style.setProperty('--f',String(Math.max(0,1-t/90)))}
 function render(){
   const head=$('head');head.replaceChildren();head.closest('header').classList.toggle('solido',tab==='more');
   if(query===null)head.append(tab==='lib'?h('h1',{class:'marca'},'CASTELO DE FOLHAS'):h('h1',null,'Mais'),ibtn('search','Pesquisar',()=>{query='';render();$('q').focus()}));
   else head.append(h('input',{id:'q',type:'search',placeholder:'Título ou autor','aria-label':'Pesquisar livros',autocomplete:'off',value:query,oninput:e=>{query=e.target.value;renderMain()}}),ibtn('x','Fechar pesquisa',()=>{query=null;render()}));
   $('nav').replaceChildren(...[['lib','Biblioteca','lib'],['more','Mais','more']].map(([k,l,i])=>h('button',{type:'button','aria-current':tab===k?'page':'false',onclick:()=>{tab=k;query=null;suggest=null;render();$('scroll').scrollTop=0}},icon(i),l)));
-  renderMain();
+  renderMain();esmaecer();
 }
 function renderMain(){
   const m=$('main');m.replaceChildren();contar();atualId=all().filter(b=>!b.done&&b.opened).sort((a,b)=>b.opened-a.opened)[0]?.id||null;
@@ -1124,7 +1132,7 @@ $('pickbk').onchange=async e=>{
   try{navigator.storage?.persist?.()}catch(e){}
   if(idb){try{(await tx(['books'],'readonly',t=>t.objectStore('books').getAll())).forEach(b=>books.set(b.id,b))}catch(e){idb=null}}
   try{for(const b of books.values())await completar(b)}catch(e){}
-  render();
+  render();$('scroll').addEventListener('scroll',esmaecer,{passive:true});
   try{downloads=await window.claude?.use?.('downloads')||null}catch(e){}
   if(!downloads)downloads={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}};
   dlReady=true;if(tab==='more')renderMain();
