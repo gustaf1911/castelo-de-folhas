@@ -261,6 +261,20 @@ header.top.solido{background:var(--bg)}
 #intro button:active{opacity:.3;transform:scale(.97)}
 /* título fixo e sólido; só a lupa flutua sobre os livros */
 header.top .wrap{gap:0;padding-block:0;min-height:68px}
+/* gerenciar livros em capas pequenas */
+.mg-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.mg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:18px 10px}
+.mg-it{position:relative;min-width:0}
+.mg-b{display:block;width:100%;text-align:left;padding:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+.mg-cv{position:relative;aspect-ratio:4/5}
+.mg-cv .cover{position:absolute;bottom:0;left:12%;width:76%;box-shadow:0 5px 10px #0009}
+.mg-st{aspect-ratio:4/5.4}.mg-st .cover{left:0;bottom:17%;transform-origin:0 100%;transform:rotate(calc(var(--j)*7deg))}
+.mg-cv .gen{padding:5px 4px 5px 8px}.mg-cv .gen b{font-size:10px;line-height:1.2;-webkit-line-clamp:4}.mg-cv .gen span{font-size:8px}
+.mg-t{display:-webkit-box;margin-top:6px;font-size:12px;line-height:1.25;text-align:center;overflow-wrap:anywhere;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mg-n{display:block;font-size:11px;color:var(--muted);text-align:center}
+.mg-ck{position:absolute;top:2px;right:4px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:#0008;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;pointer-events:none}
+.mg-it.on .mg-ck{background:#3b82f6;border-color:#3b82f6}.mg-it.part .mg-ck{background:#3b82f6aa;border-color:#3b82f6}
+.mg-it.on .mg-cv .cover{outline:2px solid #3b82f6}
 header h1.mais{opacity:var(--f,1);text-shadow:0 1px 3px #000,0 0 10px #000}
 header h1.marca{align-self:stretch;display:flex;align-items:center;margin-block:0;margin-inline-start:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline-start:max(16px,env(safe-area-inset-left,0px));background:transparent;text-shadow:0 1px 3px #000,0 0 10px #000;opacity:var(--f,1)}
 header .icon{background:transparent}
@@ -724,10 +738,10 @@ function renderMain(){
     const painel={
       livros:()=>{
         const busca=h('input',{id:'g-q',type:'search',placeholder:'Buscar livro','aria-label':'Buscar livro',autocomplete:'off',value:gq,oninput:e=>{gq=e.target.value;lista()}}),caixa=h('div');
-        const lista=()=>{const w=fold(gq.trim()).split(/\s+/).filter(Boolean),f=all().filter(b=>{const t=fold(b.title+' '+b.author);return w.every(x=>t.includes(x))}).sort((a,c)=>a.title.localeCompare(c.title,'pt-BR'));
-          caixa.replaceChildren(...(f.length?f.map(b=>h('div',{class:'item'},h('button',{type:'button',onclick:()=>gerenciar(b.id)},b.title+(b.author?' — '+b.author:'')),h('span',{class:'s'},b.done?'Lido':b.progress>0?pct(b)+'%':''))):[h('p',{class:'empty'},books.size?'Nenhum livro encontrado.':'Nenhum livro ainda.')]))};
+        const lista=()=>{const w=fold(gq.trim()).split(/\s+/).filter(Boolean),f=all().filter(b=>{const t=fold(b.title+' '+b.author+' '+(b.serie||''));return w.every(x=>t.includes(x))});
+          caixa.replaceChildren(f.length?mgView(f,{stacks:true,back:closeScreen,refresh:render}):h('p',{class:'empty'},books.size?'Nenhum livro encontrado.':'Nenhum livro ainda.'))};
         lista();
-        return h('div',{class:'panel'},h('h3',null,'Gerenciar livros'),h('p',null,'Edite a sinopse, os personagens e os dados, marque como lido ou exclua.'),books.size>6?busca:null,caixa);
+        return h('div',{class:'panel'},h('h3',null,'Gerenciar livros'),h('p',null,'Toque em um livro para editar. Coleções aparecem empilhadas: toque para abrir. Use Selecionar para excluir vários de uma vez.'),books.size>6?busca:null,caixa);
       },
       aparencia:()=>h('div',{class:'panel'},h('h3',null,'Aparência da leitura'),settings(()=>{})),
       backup:()=>{
@@ -762,13 +776,60 @@ function openDetail(id){
     !b.done&&b.progress>=.99?h('div',{class:'acts'},btn('Marcar como lido',async()=>{await alternarLido(b);openDetail(id)})):null);
 }
 /* gerenciar livro: editar sinopse, dados, marcar lido e excluir (aba Mais) */
-function gerenciar(id){
-  const b=books.get(id);if(!b)return closeScreen();
-  const volta=()=>gerenciar(id);
-  const del=btn('Excluir livro',async()=>{if(del.textContent==='Excluir livro'){del.textContent='Toque de novo para excluir';return}await removeBook(id);closeScreen();toast('Livro excluído')},'danger');
-  screen('Gerenciar livro',closeScreen,
+function gerenciar(id,back=closeScreen){
+  const b=books.get(id);if(!b)return back();
+  const volta=()=>gerenciar(id,back);
+  const del=btn('Excluir livro',async()=>{if(del.textContent==='Excluir livro'){del.textContent='Toque de novo para excluir';return}await removeBook(id);back();toast('Livro excluído')},'danger');
+  screen('Gerenciar livro',back,
     h('div',{class:'bighead'},coverEl(b),h('h2',null,b.title),h('div',null,b.author||'Autor desconhecido'),h('div',{class:'s'},b.type.toUpperCase()+(b.done?' · Lido':b.opened?' · '+pct(b)+'% lido':''))),
     h('div',{class:'acts'},btn('Editar sinopse e personagens',()=>openSynopsis(id,volta),'main'),btn('Editar dados',()=>editBook(b,volta)),btn(b.done?'Marcar como não lido':'Marcar como lido',async()=>{await alternarLido(b);gerenciar(id)}),del));
+}
+/* gerenciar livros: capas pequenas, coleções em leque e seleção múltipla */
+let mgOn=false;const mgSel=new Set();
+function mgView(list,o){
+  const root=h('div',{class:'mg-root'}),back=o.back||closeScreen;
+  const draw=()=>{
+    const ord=[...list].sort((a,b)=>(a.ordem||999)-(b.ordem||999)||a.title.localeCompare(b.title,'pt-BR')),ent=[],seen=new Map();
+    for(const b of ord){const k=sk(b);if(o.stacks&&k&&(serieN.get(k)||0)>1){if(!seen.has(k)){const e={serie:b.serie,books:[]};seen.set(k,e);ent.push(e)}seen.get(k).books.push(b)}else ent.push({book:b})}
+    const nome=e=>fold(e.book?e.book.title:e.serie);
+    const fin=ent.map(e=>e.books&&e.books.length===1?{book:e.books[0]}:e).sort((a,c)=>o.stacks?nome(a).localeCompare(nome(c),'pt-BR'):0);
+    const n=mgSel.size;let armed=false;
+    const rot=()=>n?'Excluir ('+n+')':'Excluir';
+    const del=btn(rot(),async()=>{
+      if(!n){toast('Selecione ao menos um livro');return}
+      if(!armed){armed=true;del.textContent='Toque de novo para excluir '+n;setTimeout(()=>{armed=false;del.textContent=rot()},4000);return}
+      for(const id of [...mgSel])await removeBook(id);
+      mgSel.clear();mgOn=false;toast(n>1?n+' livros excluídos':'Livro excluído');o.refresh();
+    },'danger');
+    const bar=h('div',{class:'mg-bar'},
+      btn(mgOn?'Cancelar':'Selecionar',()=>{mgOn=!mgOn;mgSel.clear();draw()}),
+      mgOn?btn('Todos',()=>{const ids=list.map(b=>b.id),cheio=ids.every(i=>mgSel.has(i));ids.forEach(i=>cheio?mgSel.delete(i):mgSel.add(i));draw()}):null,
+      mgOn?del:null);
+    const itens=fin.map(e=>{
+      if(e.book){
+        const b=e.book,on=mgSel.has(b.id);
+        return h('div',{class:'mg-it'+(on?' on':'')},
+          h('button',{type:'button',class:'mg-b',onclick:()=>{if(mgOn){on?mgSel.delete(b.id):mgSel.add(b.id);draw()}else gerenciar(b.id,back)}},
+            h('div',{class:'mg-cv'},coverEl(b)),h('span',{class:'mg-t'},(o.num&&b.ordem?b.ordem+'. ':'')+b.title)),
+          mgOn?h('span',{class:'mg-ck'},on?'✓':''):null);
+      }
+      const ids=e.books.map(b=>b.id),c=ids.filter(i=>mgSel.has(i)).length,on=c===ids.length,parte=c>0&&!on;
+      const st=h('div',{class:'mg-cv mg-st'});
+      e.books.slice(0,3).map((b,j)=>[b,j]).reverse().forEach(([b,j])=>{const cv=coverEl(b);cv.style.setProperty('--j',j);st.append(cv)});
+      return h('div',{class:'mg-it'+(on?' on':'')+(parte?' part':'')},
+        h('button',{type:'button',class:'mg-b','aria-label':'Coleção '+e.serie,onclick:()=>{if(mgOn){on?ids.forEach(i=>mgSel.delete(i)):ids.forEach(i=>mgSel.add(i));draw()}else abrirColecaoGer(e.serie)}},
+          st,h('span',{class:'mg-t'},e.serie),h('span',{class:'mg-n'},ids.length+' livros')),
+        mgOn?h('span',{class:'mg-ck'},on?'✓':parte?'–':''):null);
+    });
+    root.replaceChildren(bar,h('div',{class:'mg-grid'},itens));
+  };
+  draw();return root;
+}
+function abrirColecaoGer(nome){
+  const k=fold(nome.trim()),lista=all().filter(b=>sk(b)===k);
+  if(!lista.length)return closeScreen();
+  const abrir=()=>abrirColecaoGer(nome);
+  screen('Coleção',closeScreen,h('div',null,h('div',{class:'s'},'Coleção, em ordem'),h('h2',null,nome)),mgView(lista,{num:true,back:abrir,refresh:abrir}));
 }
 function editBook(b,voltar){
   const t=h('input',{id:'e-t',value:b.title}),a=h('input',{id:'e-a',value:b.author});
