@@ -128,7 +128,7 @@ header #q{border-radius:6px}
 #reader.clean .rhead,#reader.clean .rfoot .ctl{visibility:hidden}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:pan-y pinch-zoom}
 .pv{position:absolute;top:8px;bottom:8px;overflow:hidden}
-.fl{height:100%;column-fill:auto;overflow-wrap:break-word;hyphens:auto}
+.fl{height:100%;column-fill:auto;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:6 3 3}
 .fl p{margin:0 0 .8em}.fl h1,.fl h2,.fl h3{font-family:inherit;line-height:1.25;margin:0 0 .8em;break-after:avoid}
 .fl h1{font-size:1.5em}.fl h2{font-size:1.3em}.fl h3{font-size:1.1em}
 .fl img{display:block;margin:0 auto;max-width:100%;max-height:var(--ph);object-fit:contain;break-inside:avoid}
@@ -492,6 +492,96 @@ characters:[
 ['Lloyd Henreid','Jovem que está preso quando a epidemia avança.'],
 ['Homem da Lata de Lixo','Donald Elbert, homem de saúde mental instável, com fascínio por fogo.'],
 ['Kojak','Um simpático cão da raça setter irlandês.']]}];
+
+const TN=(sub,num,ex='')=>new RegExp(`(${sub})|torre negra (livro |vol |volume |parte )?(${num})(?= |$)${ex}`);
+FICHAS.push(
+{title:'o pistoleiro',re:TN('pistoleiro|gunslinger','i|1'),serie:'A Torre Negra',ordem:1,author:'king',writer:'Stephen King',synopsis:`Em um mundo que "seguiu em frente", onde o tempo e o espaço perderam a firmeza, Roland Deschain, o último pistoleiro, atravessa um deserto implacável atrás do Homem de Preto, um feiticeiro que guarda respostas sobre a misteriosa Torre Negra. No caminho, passa por povoados esquecidos e encontra pessoas que podem ajudá-lo ou atrasá-lo.
+
+É o início de uma longa jornada, que mistura faroeste, fantasia e terror.`,
+characters:[['Roland Deschain','O último pistoleiro, de uma terra antiga chamada Gilead. Obstinado, solitário e movido pela busca da Torre Negra.'],
+['Homem de Preto','Figura misteriosa que Roland persegue pelo deserto. Parece sempre estar um passo à frente.'],
+['Jake Chambers','Menino de Nova York que cruza o caminho de Roland.'],
+['Brown','Homem solitário que vive no deserto, na companhia de um corvo domesticado.'],
+['Alice','Dona de um bar em Tull, um povoado do caminho.']]},
+{title:'a escolha dos tres',re:TN('escolha dos (tres|3)|drawing of the three','ii|2'),serie:'A Torre Negra',ordem:2,author:'king',writer:'Stephen King',synopsis:`Roland acorda ferido em uma praia deserta, ameaçado por criaturas estranhas que saem do mar. À beira da água, ele descobre portas misteriosas, e cada uma se abre para a Nova York de uma época diferente.
+
+Do outro lado, há pessoas que ele precisa "escolher" para acompanhá-lo na busca pela Torre Negra. A tarefa é difícil, e o tempo está contra ele.`,
+characters:[['Roland Deschain','O pistoleiro, agora fraco e ferido, em uma praia onde nada é o que parece.'],
+['Eddie Dean','Rapaz de Nova York dos anos 1980, que luta contra o vício e vive à sombra do irmão mais velho.'],
+['Odetta Holmes','Mulher inteligente e culta de Nova York, nos anos 1960, que usa cadeira de rodas e carrega um segredo.'],
+['Jack Mort','Homem de aparência comum de Nova York, com um passado perturbador.'],
+['Henry Dean','Irmão mais velho de Eddie, que tem grande influência sobre ele.'],
+['Enrico Balazar','Chefe de um grupo criminoso de Nova York.']]},
+{title:'terras devastadas',re:TN('terras devastadas|waste ?lands','iii|3'),serie:'A Torre Negra',ordem:3,author:'king',writer:'Stephen King',synopsis:`Roland e seus companheiros seguem o Caminho do Raio, uma trilha invisível que aponta para a Torre Negra. Eles chegam a uma região devastada, onde cidades se desfazem e há perigos que não parecem deste mundo.
+
+Em Nova York, um menino enfrenta uma crise ligada à jornada deles. Na cidade em ruínas de Lud, o grupo encontra um adversário que prefere enigmas à força.`,
+characters:[['Roland Deschain','Pistoleiro e líder do grupo, determinado a chegar à Torre Negra.'],
+['Eddie Dean','Companheiro de Roland, de Nova York. Esperto, irônico e leal.'],
+['Susannah Dean','Companheira de Roland, também de Nova York, de coragem e língua afiada.'],
+['Jake Chambers','Menino de Nova York, de 11 anos, que se une ao grupo.'],
+['Oi','Pequeno animal de estimação que se une ao grupo e consegue imitar palavras.'],
+['Blaine, o Mono','Inteligência misteriosa e imprevisível, ligada à cidade de Lud.'],
+['Gasher','Homem violento de Lud, que lidera um bando na cidade.']]},
+{title:'mago e vidro',re:TN('mago e vidro|wizard (and|e) glass|wizard glass','iv|4','(?! 5)'),serie:'A Torre Negra',ordem:4,author:'king',writer:'Stephen King',synopsis:`Com a viagem em andamento, Roland conta aos companheiros como foi sua juventude em Gilead e, depois, na cidade de Mejis, onde viveu seu primeiro amor.
+
+A narrativa volta no tempo e mostra amigos, ameaças e escolhas que marcaram o pistoleiro. O livro é, em grande parte, a história de como Roland se tornou quem é.`,
+characters:[['Roland Deschain','Pistoleiro e narrador de sua própria juventude, de uma terra chamada Gilead.'],
+['Susan Delgado','Jovem de Mejis por quem o jovem Roland se apaixona.'],
+['Cuthbert Allgood','Amigo de infância de Roland. Brincalhão e leal.'],
+['Alain Johns','Amigo de Roland. Mais quieto e intuitivo.'],
+['Eldred Jonas','Homem mal-encarado que chega a Mejis com um grupo e esconde seus planos.'],
+['Rhea de Cöos','Mulher misteriosa que vive afastada e desperta medo na região.'],
+['Marten Broadcloak','Conselheiro ligado à família de Roland.']]},
+{title:'o vento pela fechadura',re:TN('vento (pela|pelo|na|atraves) (da )?(fechadura|buraco)|wind through the keyhole','4 ?5|iv ?5'),serie:'A Torre Negra',ordem:8,author:'king',writer:'Stephen King',synopsis:`Surpreendido por uma tempestade gelada, o grupo se abriga, e Roland conta uma história de sua juventude: a missão de investigar um assassino que ataca na forma de uma criatura.
+
+Dentro dessa narrativa, ele ainda conta um conto de fadas que ouviu na infância, sobre um menino corajoso, uma floresta encantada e um segredo. O livro se passa entre Mago e Vidro e Lobos de Calla e é um volume extra: a série principal pode ser lida sem ele, e ele pode ficar para depois.`,
+characters:[['Roland Deschain','Pistoleiro que conta duas histórias ao grupo, enquanto a tempestade passa.'],
+['Jamie DeCurry','Jovem pistoleiro que acompanha Roland na missão em Debaria.'],
+['Tim Ross','Menino corajoso, personagem do conto contado por Roland.'],
+['Nell Ross','Mãe de Tim, que cria o filho em tempos difíceis.'],
+['Eddie Dean','Companheiro de Roland, de Nova York. Um dos ouvintes das histórias.'],
+['Susannah Dean','Companheira de Roland. Também ouve a história.'],
+['Jake Chambers','Jovem do grupo, que ouve atentamente.']]},
+{title:'lobos de calla',re:TN('lobos de calla|wolves of the calla','v|5'),serie:'A Torre Negra',ordem:5,author:'king',writer:'Stephen King',synopsis:`O grupo chega a Calla Bryn Sturgis, uma vila de fazendeiros pacatos, onde, a cada geração, saqueadores montados vêm levar parte das crianças da cidade. Os moradores sabem que os Lobos voltarão em breve e pedem ajuda aos pistoleiros.
+
+Roland precisa decidir se vale a pena arriscar tudo por uma cidade que mal conhece.`,
+characters:[['Roland Deschain','Pistoleiro que lidera o grupo, diante de uma decisão difícil.'],
+['Eddie Dean','Companheiro de Roland, de Nova York. Um dos pistoleiros do grupo.'],
+['Susannah Dean','Pistoleira do grupo, de coragem e língua afiada.'],
+['Jake Chambers','Jovem do grupo, que faz amizade com as crianças de Calla.'],
+['Oi','Pequeno animal de estimação do grupo, fiel a Jake.'],
+['Tian Jaffords','Fazendeiro de Calla que lidera os moradores preocupados.'],
+['Padre Callahan','Ex-padre que vive em Calla e carrega uma longa história.'],
+['Andy','Robô que serve a cidade, simpático e falante.'],
+['Margaret Eisenhart','Moradora de Calla, de personalidade forte e boa com armas.'],
+['Rosalita Muñoz','Mulher que cuida da casa do padre Callahan.']]},
+{title:'cancao de susannah',re:TN('cancao de susannah|song of susannah','vi|6'),serie:'A Torre Negra',ordem:6,author:'king',writer:'Stephen King',synopsis:`O grupo se divide. Roland e seus companheiros lidam com as consequências de uma batalha, enquanto Susannah enfrenta perigos que só ela conhece.
+
+Em Nova York, a busca por um terreno e pelo dono de uma livraria também é parte do caminho até a Torre. Os mundos se aproximam, e até o autor da história aparece como personagem.`,
+characters:[['Susannah Dean','Pistoleira do grupo, que enfrenta um caminho sozinha.'],
+['Roland Deschain','Pistoleiro e líder do grupo, em busca da Torre Negra.'],
+['Eddie Dean','Companheiro de Roland, de Nova York. Esperto e leal.'],
+['Jake Chambers','Jovem do grupo, que acompanha Roland e os outros.'],
+['Padre Callahan','Ex-padre que acompanha o grupo.'],
+['Oi','Pequeno animal de estimação do grupo, fiel a Jake.'],
+['Mia','Presença misteriosa ligada ao destino de Susannah.'],
+['Calvin Tower','Dono de uma livraria em Nova York, com grande interesse em livros raros.'],
+['Aaron Deepneau','Advogado e amigo de Calvin Tower.'],
+['Stephen King','O próprio autor, que aparece como personagem da história.']]},
+{title:'a torre negra',re:new RegExp(`^(?!.*(pistoleiro|gunslinger|escolha dos|drawing of|terras devastadas|waste ?lands|mago e vidro|wizard|vento p|wind through|lobos de calla|wolves|susannah|eluria|torre negra (livro |vol |volume |parte )?(i|ii|iii|iv|v|vi|1|2|3|4|5|6)( |$))).*(torre negra|dark tower)`),serie:'A Torre Negra',ordem:7,author:'king',writer:'Stephen King',synopsis:`No volume final, o grupo de Roland segue em direção à Torre Negra, enfrentando inimigos poderosos que querem impedi-los de chegar.
+
+O fim da jornada se aproxima depois de muitos anos de busca, e cada escolha pesa. É o encerramento da série, que reúne personagens e mundos que apareceram ao longo dos volumes anteriores.`,
+characters:[['Roland Deschain','Pistoleiro e líder do grupo, mais perto do que nunca da Torre Negra.'],
+['Eddie Dean','Companheiro de Roland, de Nova York. Esperto, irônico e leal.'],
+['Susannah Dean','Pistoleira do grupo, de coragem e língua afiada.'],
+['Jake Chambers','Jovem do grupo, ligado à jornada desde o começo.'],
+['Oi','Pequeno animal de estimação do grupo, fiel a Jake.'],
+['Padre Callahan','Ex-padre que acompanha o grupo.'],
+['Mordred','Criança misteriosa, que o grupo tem motivos para temer.'],
+['Rei Rubro','Poderoso inimigo, que quer impedir que a Torre seja alcançada.'],
+['Patrick Danville','Jovem com um dom especial para o desenho.'],
+['Stephen King','O próprio autor, que aparece como personagem da história.']]}
+);
 /* textos da versão anterior, trocados apenas se não foram editados */
 const SINOPSE_ANTIGA=`Um vírus criado em um laboratório militar escapa do controle. Conhecida como supergripe, ou Capitão Viajante, a doença se espalha depressa e elimina cerca de 99% da população. Governos e instituições desmoronam.
 
@@ -500,7 +590,7 @@ const ANTIGAS=new Map([['O homem escuro. Figura misteriosa e maligna, com podere
 async function completar(b){
   const limpo=t=>fold(t).replace(/&/g,' e ').replace(/[^a-z0-9]+/g,' ').trim();
   const nomes=[b.title,b.file].map(t=>' '+limpo(t||'')+' ');
-  const f=FICHAS.filter(f=>nomes.some(n=>n.includes(' '+f.title+' ')||(f.alt&&n.includes(' '+f.alt+' ')))&&(f.strict?nomes.some(n=>n.includes(f.author))||fold(b.author||'').includes(f.author):(!b.author||fold(b.author).includes(f.author)))).sort((a,c)=>c.title.length-a.title.length)[0]
+  const f=FICHAS.filter(f=>(f.re?nomes.some(n=>f.re.test(n)):nomes.some(n=>n.includes(' '+f.title+' ')||(f.alt&&n.includes(' '+f.alt+' '))))&&(f.strict?nomes.some(n=>n.includes(f.author))||fold(b.author||'').includes(f.author):(!b.author||fold(b.author).includes(f.author)))).sort((a,c)=>c.title.length-a.title.length)[0]
     ||(nomes.some(n=>/trocas?macabras?|needfulthings/.test(n.replace(/ /g,'')))?FICHAS.find(f=>f.title==='trocas macabras'):null);
   if(f){
     /* conserta livros que receberam a ficha de outro título parecido */
@@ -772,7 +862,7 @@ async function loadChapter(c,at){
   const r=R;if(!r)return;r.busy=true;
   try{
     const node=await r.doc.chapter(c);if(R!==r)return;
-    r.c=c;const flow=$('flow');flow.replaceChildren(...node.childNodes);
+    r.c=c;const flow=$('flow');flow.replaceChildren(...node.childNodes);flow.lang=r.b.lang||'pt-BR';
     flow.querySelectorAll('p').forEach(p=>{const t=p.textContent.trim();if(t&&t.length<60&&(/^(cap[ií]tulo|parte|livro|pr[oó]logo|ep[ií]logo)(?![a-zà-ú])[^.!?]*$/i.test(t)||/^(\d{1,3}|[IVXL]{1,7})$/.test(t)))p.classList.add('titulo')});
     r.capa=c<=1&&!flow.textContent.trim()&&flow.querySelectorAll('img').length===1;
     const tx=flow.textContent.trim();
