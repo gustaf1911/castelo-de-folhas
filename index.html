@@ -262,6 +262,9 @@ header.top.solido{background:var(--bg)}
 /* título fixo e sólido; só a lupa flutua sobre os livros */
 header.top .wrap{gap:0;padding-block:0;min-height:68px}
 /* gerenciar livros em capas pequenas */
+@media (prefers-reduced-motion:no-preference){
+@media (hover:hover){.mg-b:hover .mg-cv{animation:salto .5s ease-out}}
+.mg-b:active .mg-cv{animation:salto .4s ease-out}}
 .mg-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .mg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:18px 10px}
 .mg-it{position:relative;min-width:0}
@@ -741,7 +744,7 @@ function renderMain(){
         const lista=()=>{const w=fold(gq.trim()).split(/\s+/).filter(Boolean),f=all().filter(b=>{const t=fold(b.title+' '+b.author+' '+(b.serie||''));return w.every(x=>t.includes(x))});
           caixa.replaceChildren(f.length?mgView(f,{stacks:true,back:closeScreen,refresh:render}):h('p',{class:'empty'},books.size?'Nenhum livro encontrado.':'Nenhum livro ainda.'))};
         lista();
-        return h('div',{class:'panel'},h('h3',null,'Gerenciar livros'),h('p',null,'Toque em um livro para editar. Coleções aparecem empilhadas: toque para abrir. Use Selecionar para excluir vários de uma vez.'),books.size>6?busca:null,caixa);
+        return h('div',{class:'panel'},h('h3',null,'Gerenciar livros'),books.size>6?busca:null,caixa);
       },
       aparencia:()=>h('div',{class:'panel'},h('h3',null,'Aparência da leitura'),settings(()=>{})),
       backup:()=>{
