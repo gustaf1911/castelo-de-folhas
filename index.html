@@ -251,6 +251,8 @@ header.top.solido{background:var(--bg)}
 .abas button:active{opacity:.3}
 .lido{top:2px;width:22px;height:22px}
 .lido svg{width:18px;height:18px;stroke-width:2.1}
+/* faixa vermelha no canto: livro lido */
+.lido-t{color:#3b82f6}
 /* tela inicial */
 #intro{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px max(16px,env(safe-area-inset-left,0px));text-align:center;background:rgba(20,20,20,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:opacity .5s ease,visibility .5s}
 #intro.sai{opacity:0;visibility:hidden}
@@ -747,9 +749,8 @@ function card(b){
   const n=serieN.get(sk(b))||0;
   const cv=coverEl(b);
   if(b.id===atualId)cv.append(h('i',{class:'marca-txt',title:'Lendo agora'}));
-  if(b.done){const ic=h('span',{class:'lido',title:'Lido','aria-label':'Livro lido'},icon('lido'));cv.append(ic);capaClara(b).then(c=>ic.classList.toggle('preto',c))}
   return h('div',{class:'cw'+(b.id===atualId?' atual':'')},
-    h('button',{class:'card',type:'button',onclick:()=>openDetail(b.id)},cv,h('div',{class:'meta'},h('div',{class:'t'},b.title),h('div',{class:'s'},b.author||'Autor desconhecido'),h('div',{class:'s'},b.done?'Lido':b.progress>0?pct(b)+'% lido':''))),
+    h('button',{class:'card',type:'button',onclick:()=>openDetail(b.id)},cv,h('div',{class:'meta'},h('div',{class:'t'},b.title),h('div',{class:'s'},b.author||'Autor desconhecido'),h('div',{class:b.done?'s lido-t':'s'},b.done?'Finalizado':b.progress>0?pct(b)+'% lido':''))),
     n>1?h('button',{class:'dots',type:'button','aria-label':'Ver a coleção '+b.serie,title:'Ver a coleção',onclick:()=>openSerie(b.serie)},icon('dots')):null);
 }
 function openSerie(nome){
@@ -776,9 +777,8 @@ function renderMain(){
   }
   if(tab==='lib'){
     if(!books.size){m.append(emptyShelf());return}
-    const sel=h('select',{id:'sort','aria-label':'Ordenar',onchange:e=>{prefs.sort=e.target.value;savePrefs();renderMain()}},[['recent','Recentes'],['title','Título'],['author','Autor']].map(([v,l])=>h('option',{value:v},l)));sel.value=prefs.sort;
-    const list=all().sort((a,b)=>prefs.sort==='recent'?Math.max(b.added,b.opened)-Math.max(a.added,a.opened):a[prefs.sort].localeCompare(b[prefs.sort],'pt-BR'));
-    m.append(h('div',{class:'tools'},addBtn(),sel,btn(prefs.view==='grid'?'Ver em lista':'Ver em grade',()=>{prefs.view=prefs.view==='grid'?'list':'grid';savePrefs();renderMain()})),h('div',{class:prefs.view==='grid'?'grid':'list'},list.map(card)));
+    const list=all().sort((a,b)=>Math.max(b.added,b.opened)-Math.max(a.added,a.opened));
+    m.append(h('div',{class:'tools'},addBtn(),btn(prefs.view==='grid'?'Ver em lista':'Ver em grade',()=>{prefs.view=prefs.view==='grid'?'list':'grid';savePrefs();renderMain()})),h('div',{class:prefs.view==='grid'?'grid':'list'},list.map(card)));
   }else{
     const painel={
       livros:()=>{
@@ -816,7 +816,7 @@ async function alternarLido(b){b.done=!b.done;if(b.done){b.progress=1;b.opened=b
 function openDetail(id){
   const b=books.get(id);if(!b)return closeScreen();
   screen(b.title,closeScreen,
-    h('div',{class:'bighead'},coverEl(b),h('h2',null,b.title),h('div',null,b.author||'Autor desconhecido'),h('div',{class:'s'},b.type.toUpperCase()+(b.done?' · Lido':b.opened?' · '+pct(b)+'% lido':''))),
+    h('div',{class:'bighead'},coverEl(b),h('h2',null,b.title),h('div',null,b.author||'Autor desconhecido'),h('div',{class:'s'},b.type.toUpperCase()+(b.done?' · Finalizado':b.opened?' · '+pct(b)+'% lido':''))),
     h('div',{class:'two'},btn('Ler livro',()=>openReader(id),'main'),btn('Sinopse',()=>openSynopsis(id))),
     !b.done&&b.progress>=.99?h('div',{class:'acts'},btn('Marcar como lido',async()=>{await alternarLido(b);openDetail(id)})):null);
 }
@@ -826,7 +826,7 @@ function gerenciar(id,back=closeScreen){
   const volta=()=>gerenciar(id,back);
   const del=btn('Excluir livro',async()=>{if(del.textContent==='Excluir livro'){del.textContent='Toque de novo para excluir';return}await removeBook(id);back();toast('Livro excluído')},'danger');
   screen('Gerenciar livro',back,
-    h('div',{class:'bighead'},coverEl(b),h('h2',null,b.title),h('div',null,b.author||'Autor desconhecido'),h('div',{class:'s'},b.type.toUpperCase()+(b.done?' · Lido':b.opened?' · '+pct(b)+'% lido':''))),
+    h('div',{class:'bighead'},coverEl(b),h('h2',null,b.title),h('div',null,b.author||'Autor desconhecido'),h('div',{class:'s'},b.type.toUpperCase()+(b.done?' · Finalizado':b.opened?' · '+pct(b)+'% lido':''))),
     h('div',{class:'acts'},btn('Editar sinopse e personagens',()=>openSynopsis(id,volta),'main'),btn('Editar dados',()=>editBook(b,volta)),btn(b.done?'Marcar como não lido':'Marcar como lido',async()=>{await alternarLido(b);gerenciar(id)}),del));
 }
 /* gerenciar livros: capas pequenas, coleções em leque e seleção múltipla */
