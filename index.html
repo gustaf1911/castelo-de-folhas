@@ -353,6 +353,10 @@ const fonte=()=>FONTES[prefs.font]||FONTES.serif;
 let prefs={font:'serif',size:18,line:1.6,margin:22,theme:'dark',view:'grid',sort:'recent',flip:false,brilho:100,luz:'normal'};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem('estante-prefs')||'{}'))}catch(e){}
 const savePrefs=()=>{try{localStorage.setItem('estante-prefs',JSON.stringify(prefs))}catch(e){}};
+/* tela cheia no app: esconde a barra de status do celular depois do primeiro toque */
+let tentouTela=false;
+const telaCheia=()=>{try{if(prefs.tela!==false&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}};
+document.addEventListener('pointerup',()=>{if(!tentouTela){tentouTela=true;telaCheia()}},{passive:true});
 if(!prefs.kindle){prefs.theme='sepia';prefs.kindle=true;savePrefs()}
 
 /* EPUB */
@@ -784,7 +788,7 @@ function renderMain(){
         lista();
         return h('div',{class:'panel'},h('h3',null,'Gerenciar livros'),books.size>6?busca:null,caixa);
       },
-      aparencia:()=>h('div',{class:'panel'},h('h3',null,'Aparência da leitura'),settings(()=>{})),
+      aparencia:()=>h('div',{class:'panel'},h('h3',null,'Aparência da leitura'),h('label',{class:'switch'},'Tela cheia no app (esconde a barra do celular)',h('input',{id:'set-tela',type:'checkbox',role:'switch',checked:prefs.tela!==false,onchange:e=>{prefs.tela=e.target.checked;savePrefs();if(prefs.tela)telaCheia();else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}})),settings(()=>{})),
       backup:()=>{
         const exp=btn('Salvar backup',()=>exportBackup(exp),'main');exp.disabled=!downloads||!books.size;
         return h('div',null,h('div',{class:'panel'},h('h3',null,'Sincronizar aparelhos'),h('p',null,'A sincronização é manual. Salve o backup em um aparelho e restaure no outro. Ele leva livros, progresso, marcações, sinopses e personagens.'),h('div',{class:'acts'},exp,btn('Restaurar backup',()=>$('pickbk').click())),dlReady&&!downloads?h('p',null,'Salvar arquivos não está disponível nesta visualização. Abra o app em claude.ai no navegador.'):null),
@@ -948,7 +952,7 @@ async function openReader(id){
   if(R?.el!==el)return;
   if(R.pdf)await drawPdf();else await loadChapter(Math.min(b.pos?.c||0,doc.spine.length-1),{f:b.pos?.f||0});
 }
-function closeReader(){if(!R)return;flushSave();try{R.wl?.release()}catch(e){}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});closeSheet();const{b,doc,el}=R;R=null;el.remove();if(b.type==='pdf')doc.destroy?.();else doc.close();openDetail(b.id)}
+function closeReader(){if(!R)return;flushSave();try{R.wl?.release()}catch(e){}if(document.fullscreenElement&&prefs.tela===false)document.exitFullscreen().catch(()=>{});closeSheet();const{b,doc,el}=R;R=null;el.remove();if(b.type==='pdf')doc.destroy?.();else doc.close();openDetail(b.id)}
 async function drawPdf(){
   const r=R;if(!r||r.busy)return;r.busy=true;
   r.el.dataset.themeR=prefs.theme;
