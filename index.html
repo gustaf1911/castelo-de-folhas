@@ -221,6 +221,10 @@ nav .wrap{grid-template-columns:repeat(2,minmax(0,150px));justify-content:center
 nav button{justify-content:center;transition:opacity .2s ease}
 @media (hover:hover){nav button:hover{opacity:.4}}
 nav button:active{opacity:.3;transition-duration:.05s}
+nav .wrap{padding-block:3px;gap:4px;grid-template-columns:repeat(2,minmax(0,124px))}
+nav button{gap:1px;padding:5px 0;font-size:13px;border-radius:10px}
+nav button[aria-current=page]{border-radius:10px}
+nav svg{width:20px;height:20px}
 .btn,.icon,.dots{transition:opacity .2s ease}
 @media (hover:hover){.btn:hover:not(:disabled),.icon:hover,.dots:hover{opacity:.4}}
 .btn:active:not(:disabled),.icon:active,.dots:active{opacity:.3;transition-duration:.05s}
