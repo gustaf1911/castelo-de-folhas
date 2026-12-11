@@ -46,17 +46,16 @@ html.madeira #toast{background:var(--ouro);color:#2a150b}
 html.madeira #intro{background:rgba(30,15,8,.9)}
 html.madeira #intro p{color:var(--ouro)}
 html.madeira header.top .icon,html.madeira .dots{color:#FFF1D6}
-html.madeira nav{background:transparent;border-top:0;box-shadow:none}
-html.madeira nav button,html.madeira nav button[aria-current=page]{background:transparent;box-shadow:none;border:0;color:#FFF1D6;text-shadow:0 1px 4px #000}
+html.madeira nav button,html.madeira nav button[aria-current=page]{color:#FFF1D6}
 html.madeira nav button svg{color:#FFF1D6}
 html.madeira nav button[aria-current=page],html.madeira nav button[aria-current=page] svg{color:#F6CB74}
-html.madeira #app{position:relative}
-html.madeira nav{position:absolute;left:0;right:0;bottom:0;z-index:5;pointer-events:none;padding-bottom:env(safe-area-inset-bottom,0px)}
-html.madeira nav button{pointer-events:auto;font-size:14px;gap:2px;padding:6px 0;text-shadow:0 1px 3px #000,0 0 8px #000}
+html.madeira nav button{font-size:14px;gap:2px;padding:6px 0}
 html.madeira nav svg{width:24px;height:24px;filter:drop-shadow(0 1px 3px #000)}
 html.madeira nav button svg,html.madeira nav button[aria-current=page] svg{color:#F6CB74}
-html.madeira #main{padding-bottom:84px}
 html.madeira nav button[aria-current=page] svg{filter:drop-shadow(0 0 7px rgba(246,203,116,.85)) drop-shadow(0 0 2px rgba(246,203,116,.9))}
+html.madeira header h1.marca{position:relative;top:7px}
+html.madeira nav svg{width:20px;height:20px}
+html.madeira nav button{font-size:13px;padding:4px 0;gap:1px}
 html.madeira #intro h1{color:var(--ouro2);text-shadow:0 2px 12px #000a}
 html.madeira #intro button{border-color:var(--ouro);color:var(--ouro);background:rgba(232,182,92,.12)}
 html.madeira{--fg:#FFF1D6;--muted:#F1DDB6}
@@ -246,6 +245,12 @@ header #q,header #q:focus-visible{border:0;outline:0}
 #reader .pv{top:20px;bottom:6px}
 #reader[data-theme-r=sepia]{--pg:#fbf0da;--ink:#5f4a33}
 #reader[data-theme-r=folha]{--pg:#F5ECD9;--ink:#4a3d2c;--hl:#e5bd62}
+#reader[data-theme-r=creme]{--pg:#f5ecd9;--ink:#4a3d2c;--hl:#e5bd62}
+#reader[data-theme-r=marfim]{--pg:#faf1dc;--ink:#4a3d2c;--hl:#e5bd62}
+#reader[data-theme-r=areia]{--pg:#f3e5ab;--ink:#4a3d1c;--hl:#e5bd62}
+#reader[data-theme-r=solar]{--pg:#fdf6e3;--ink:#4a4030;--hl:#e5bd62}
+[data-theme-r=creme] .pdf canvas,[data-theme-r=marfim] .pdf canvas,[data-theme-r=areia] .pdf canvas,[data-theme-r=solar] .pdf canvas{filter:sepia(.3)}
+.fl .quebra{break-before:column}
 .fl p{text-align:justify;text-indent:2.2em;margin:0 0 1em}
 .fl h1,.fl h2,.fl h3,.fl h4,.fl p.titulo{text-align:center;text-indent:0;font-weight:400;line-height:1.25;break-after:avoid;hyphens:none}
 .fl h1,.fl h2,.fl p.titulo{font-size:1.75em;margin:.7em 0 .9em}
@@ -933,7 +938,7 @@ function settings(onChange){
   const sw=h('input',{id:'set-flip',type:'checkbox',role:'switch',checked:!!prefs.flip,onchange:e=>{prefs.flip=e.target.checked;savePrefs();if(prefs.flip)paperSound()}});
   const br=h('input',{id:'set-brilho',type:'range',min:30,max:100,step:5,value:prefs.brilho??100,'aria-label':'Brilho',oninput:e=>{prefs.brilho=+e.target.value;savePrefs();aplicarLuz()}});
   const lz=h('select',{id:'set-luz',onchange:e=>{prefs.luz=e.target.value;savePrefs();aplicarLuz()}},[['baixa','Luz baixa (quente)'],['normal','Normal'],['alta','Luz alta']].map(([v,l])=>h('option',{value:v},l)));lz.value=prefs.luz||'normal';
-  return [h('label',{class:'switch'},'Animação para virar a página',sw),h('label',null,'Brilho',br),h('label',null,'Luz',lz),h('div',{class:'two'},f('theme','Tema','theme',[['dark','Escuro'],['sepia','Sépia'],['folha','Folha'],['light','Claro']]),f('font','Fonte','font',Object.entries(FONTES).map(([v,f])=>[v,f[0]])),f('size','Tamanho da letra','size',[14,16,18,20,22,25,28].map(n=>[n,String(n)])),f('line','Espaçamento','line',[[1.35,'Compacto'],[1.6,'Médio'],[1.9,'Amplo']]),f('margin','Margens','margin',[[12,'Estreitas'],[22,'Médias'],[40,'Largas']]))];
+  return [h('label',{class:'switch'},'Animação para virar a página',sw),h('label',null,'Brilho',br),h('label',null,'Luz',lz),h('div',{class:'two'},f('theme','Tema','theme',[['dark','Escuro'],['sepia','Sépia'],['folha','Folha'],['light','Claro'],['creme','Creme'],['marfim','Marfim'],['areia','Areia'],['solar','Solar']]),f('font','Fonte','font',Object.entries(FONTES).map(([v,f])=>[v,f[0]])),f('size','Tamanho da letra','size',[14,16,18,20,22,25,28].map(n=>[n,String(n)])),f('line','Espaçamento','line',[[1.35,'Compacto'],[1.6,'Médio'],[1.9,'Amplo']]),f('margin','Margens','margin',[[12,'Estreitas'],[22,'Médias'],[40,'Largas']]))];
 }
 
 /* detalhe e sinopse */
@@ -1102,6 +1107,8 @@ async function loadChapter(c,at){
     const node=await r.doc.chapter(c);if(R!==r)return;
     r.c=c;const flow=$('flow');flow.replaceChildren(...node.childNodes);flow.lang=r.b.lang||'pt-BR';
     flow.querySelectorAll('p').forEach(p=>{const t=p.textContent.trim();if(t&&t.length<60&&(/^(cap[ií]tulo|parte|livro|pr[oó]logo|ep[ií]logo)(?![a-zà-ú])[^.!?]*$/i.test(t)||/^(\d{1,3}|[IVXL]{1,7})$/.test(t)))p.classList.add('titulo')});
+    {const kids=[...flow.children],i=kids.findIndex(e=>e.classList.contains('titulo')&&/^(\d{1,3}|[IVXL]{1,7})$/.test(e.textContent.trim()));
+      if(i>1&&/^H[1-6]$/.test(kids[0].tagName)){const pre=kids.slice(1,i).reduce((a,e)=>a+e.textContent.trim().length,0);if(pre>=30&&pre<600)kids[i].classList.add('quebra')}}
     r.capa=c<=1&&!flow.textContent.trim()&&flow.querySelectorAll('img').length===1;
     const tx=flow.textContent.trim();
     r.rosto=!r.capa&&c<=2&&tx.length>0&&tx.length<250&&!flow.querySelector('img');
@@ -1199,7 +1206,7 @@ function curl(leaf,canvas,p,v=1){
   c.fillStyle=g1;forma(dobra,dobra,s);c.fill();
   const f=W*.14*k+6,gf=c.createLinearGradient(meio-f,0,meio,0);gf.addColorStop(0,'rgba(0,0,0,0)');gf.addColorStop(1,'rgba(0,0,0,.2)');c.fillStyle=gf;forma(dobra,dobra,-f);c.fill();
   /* verso da folha */
-  const papel={dark:['#2b2b2b','#4a4a4a','#242424'],sepia:['#e6d5b2','#fbf0d8','#cdb98f'],folha:['#e8dcc2','#F5ECD9','#cfc2a5'],light:['#e9e9e5','#ffffff','#d2d2cd']}[prefs.theme]||['#2b2b2b','#4a4a4a','#242424'];
+  const papel={dark:['#2b2b2b','#4a4a4a','#242424'],sepia:['#e6d5b2','#fbf0d8','#cdb98f'],folha:['#e8dcc2','#F5ECD9','#cfc2a5'],light:['#e9e9e5','#ffffff','#d2d2cd'],creme:['#e8dcc2', '#f5ecd9', '#cfc2a5'],marfim:['#eee3c9', '#faf1dc', '#d6c9a9'],areia:['#e4d596', '#f3e5ab', '#cdbd80'],solar:['#f0e8d0', '#fdf6e3', '#d8cfb4']}[prefs.theme]||['#2b2b2b','#4a4a4a','#242424'];
   const g2=c.createLinearGradient(ini,0,Math.max(meio,ini+1),0);g2.addColorStop(0,papel[0]);g2.addColorStop(.3,papel[0]);g2.addColorStop(.62,papel[1]);g2.addColorStop(.88,papel[1]);g2.addColorStop(1,papel[2]);
   c.fillStyle=g2;forma(borda,dobra,0);c.fill();
 }
