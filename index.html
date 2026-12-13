@@ -251,6 +251,15 @@ header #q,header #q:focus-visible{border:0;outline:0}
 #reader[data-theme-r=solar]{--pg:#fdf6e3;--ink:#4a4030;--hl:#e5bd62}
 [data-theme-r=creme] .pdf canvas,[data-theme-r=marfim] .pdf canvas,[data-theme-r=areia] .pdf canvas,[data-theme-r=solar] .pdf canvas{filter:sepia(.3)}
 .fl .quebra{break-before:column}
+.sd{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:34px;background:rgba(10,5,2,.62)}
+.sd-box{width:min(380px,100%);padding:26px 22px 22px;border-radius:20px;background:linear-gradient(180deg,#4a2a16,#34190d);border:1px solid rgba(232,182,92,.55);box-shadow:0 18px 50px #000b,inset 0 1px 0 rgba(246,203,116,.25);color:#FFF1D6}
+.sd-box h2{font-size:24px;text-align:center;margin:0 0 8px;font-weight:600;color:#FFF1D6}
+.sd-box p{text-align:center;font-size:16px;color:#F1DDB6;margin:0 0 22px;line-height:1.35}
+.sd-row{display:flex;gap:12px}
+.sd-b{flex:1;height:52px;border-radius:14px;font:600 19px var(--book,Georgia,serif);display:flex;align-items:center;justify-content:center}
+.sd-sair{border:1px solid rgba(232,182,92,.6);color:#FFF1D6;background:rgba(20,10,5,.35)}
+.sd-cont{background:linear-gradient(180deg,#F6CB74,#E8B65C);color:#2a150b;border:1px solid #F6CB74}
+.sd-cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.chip{padding:8px 14px;font-size:15px}
 .mg-bar:has(+.mg-grid):not(:first-child){margin-top:-6px}
 .mg-bar>.btn:only-child{width:100%}
@@ -920,6 +929,68 @@ function generosDaBusca(q){
   if(ids.includes('naoficcao'))return ids.filter(i=>i!=='ficcao');
   return ids.includes('epica')&&/epic/.test(t)?['epica']:ids;
 }
+
+/* sair do app: aviso ao apertar voltar na tela inicial, com faíscas douradas em Continuar */
+let saindo=false,dlgSaida=null;
+function perguntarSair(){
+  if(dlgSaida)return;
+  const sair=h('button',{type:'button',class:'sd-b sd-sair'},'Sair'),cont=h('button',{type:'button',class:'sd-b sd-cont'},'Continuar'),cv=h('canvas',{class:'sd-cv'});
+  const box=h('div',{class:'sd-box',role:'alertdialog','aria-label':'Sair do app'},h('h2',null,'Sair do app?'),h('p',null,'Deseja fechar o Castelo de Folhas?'),h('div',{class:'sd-row'},sair,cont));
+  dlgSaida=h('div',{class:'sd'},box,cv);document.body.append(dlgSaida);
+  let ocupado=false;
+  sair.onclick=()=>{
+    if(ocupado)return;saindo=true;try{window.close()}catch(e){}
+    history.go(-2);
+    setTimeout(()=>{saindo=false;if(dlgSaida){dlgSaida.remove();dlgSaida=null;toast('Para sair, feche o app pela lista de apps recentes')}},800);
+  };
+  cont.onclick=()=>{
+    if(ocupado)return;ocupado=true;
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches){dlgSaida.remove();dlgSaida=null;return}
+    faiscasSair(sair,cont,box,cv,()=>{dlgSaida?.remove();dlgSaida=null});
+  };
+}
+function faiscasSair(sair,cont,box,cv,fim){
+  const dpr=Math.min(devicePixelRatio||1,2),W=innerWidth,Hh=innerHeight;cv.width=W*dpr;cv.height=Hh*dpr;
+  const x=cv.getContext('2d');x.scale(dpr,dpr);
+  const r=sair.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,P=[];
+  for(let i=0;i<140;i++){const a=Math.random()*6.283,v=220+Math.pow(Math.random(),.6)*620;P.push({x:cx+(Math.random()-.5)*r.width*.5,y:cy+(Math.random()-.5)*r.height*.4,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,l:.35+Math.random()*.75,w:.8+Math.random()*1.8})}
+  const col=(a,k)=>'rgba(255,'+Math.round(250-k*120)+','+Math.round(210-k*190)+','+a+')';
+  const E=.22,t0=performance.now();
+  const passo=now=>{
+    const t=(now-t0)/1000;x.clearRect(0,0,W,Hh);
+    cont.style.transform=t<.12?'scale(.94)':'';cont.style.filter=t<.12?'brightness(1.15)':'';
+    if(t<E){const k=t/E;sair.style.transform='translate('+Math.sin(k*60)*3*k+'px,'+Math.cos(k*47)*2*k+'px) scale('+(1+.08*k)+')';sair.style.boxShadow='0 0 '+(8+34*k)+'px rgba(255,190,90,'+(.4+.6*k)+')';sair.style.filter='brightness('+(1+.9*k)+')'}
+    else{sair.style.visibility='hidden'}
+    box.style.opacity=t>.95?Math.max(0,1-(t-.95)/.35):1;
+    if(t>=E){
+      const d=t-E;
+      if(d<.16){const R=26+d*520,al=1-d/.16,g=x.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,'rgba(255,255,235,'+al+')');g.addColorStop(.3,'rgba(255,214,120,'+al*.8+')');g.addColorStop(1,'rgba(255,150,40,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,R,0,7);x.fill()}
+      x.globalCompositeOperation='lighter';x.lineCap='round';
+      for(const p of P){
+        if(d>=p.l)continue;const a=d/p.l,dr=Math.exp(-2.2*d);
+        const px=p.x+p.vx*(1-dr)/2.2,py=p.y+p.vy*(1-dr)/2.2+300*d*d,sp=Math.hypot(p.vx*dr,p.vy*dr+600*d),tl=Math.min(.045,sp*.00009)+.012;
+        const qx=px-p.vx*dr*tl,qy=py-(p.vy*dr+600*d)*tl,al=Math.min(1,(1-a)*1.6);
+        x.strokeStyle=col(al,a);x.lineWidth=p.w*(1-a*.6);x.beginPath();x.moveTo(qx,qy);x.lineTo(px,py);x.stroke();
+        x.fillStyle=col(al,a);x.beginPath();x.arc(px,py,p.w*.7*(1-a*.5),0,7);x.fill();
+      }
+      x.globalCompositeOperation='source-over';
+    }
+    if(t<1.3)requestAnimationFrame(passo);else fim();
+  };
+  requestAnimationFrame(passo);
+}
+function voltarSistema(){
+  if(dlgSaida){dlgSaida.remove();dlgSaida=null;return}
+  if(sheetEl){closeSheet();return}
+  if(R){closeReader();return}
+  if(layer){(layer.back||closeScreen)();return}
+  if(query!==null){query=null;render();return}
+  if(document.getElementById('intro')){perguntarSair();return}
+  if(tab!=='lib'){tab='lib';render();$('scroll').scrollTop=0;return}
+  perguntarSair();
+}
+try{if(window.top!==window)throw 0;history.replaceState({castelo:0},'');history.pushState({castelo:1},'');
+addEventListener('popstate',()=>{if(saindo)return;history.pushState({castelo:1},'');voltarSistema()})}catch(e){}
 const addBtn=()=>btn('Adicionar livros',()=>$('pick').click(),'main');
 const emptyShelf=()=>h('div',{class:'panel'},h('h3',null,'Sua estante está vazia'),h('p',null,'Adicione arquivos EPUB ou PDF do seu aparelho. Eles ficam salvos neste navegador.'),h('div',{class:'acts'},addBtn(),btn('Ver um livro de exemplo',addSample)));
 function esmaecer(){const t=$('scroll').scrollTop;document.querySelector('header.top')?.style.setProperty('--f',String(Math.max(0,1-t/90)))}
