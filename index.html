@@ -905,8 +905,8 @@ function openSerie(nome){
   screen('Coleção',closeScreen,h('div',null,h('div',{class:'s'},'Coleção, em ordem'),h('h2',null,nome)),h('div',{class:'list'},lista.map((b,i)=>{const c=card(b);c.querySelector('.dots')?.remove();c.querySelector('.t').prepend((b.ordem||i+1)+'. ');return c})));
 }
 /* gêneros: dados de cada ficha + assuntos do próprio EPUB */
-const GENEROS={terror:['Terror',['terror','horror']],suspense:['Suspense',['suspense','thriller']],policial:['Policial e mistério',['policial','misterio','crime','detetive']],fantasia:['Fantasia',['fantasia']],epica:['Fantasia épica',['fantasia epica','epica','epico']],ficcao:['Ficção científica',['ficcao cientifica','ficcao','sci fi','scifi','science fiction']],romance:['Romance',['romance']],aventura:['Aventura',['aventura']],historico:['Histórico',['historico','historia','history']],faroeste:['Faroeste',['faroeste','western','velho oeste']],vampiros:['Vampiros',['vampiro','vampiros']],apocalipse:['Pós-apocalíptico',['apocalipse','apocaliptico','distopia']],psicologico:['Psicológico',['psicologico','psicologia']],naoficcao:['Não ficção',['nao ficcao','nonfiction','non fiction']]};
-const GEN_FICHA={'nevoeiro':'terror ficcao suspense','garota exemplar':'suspense policial psicologico','a sombra dos deuses':'fantasia epica aventura','a fome dos deuses':'fantasia epica aventura','fumaca e pedra':'fantasia epica','o nome do vento':'fantasia epica aventura','o temor do sabio':'fantasia epica aventura','a maldicao de salem':'terror vampiros suspense','fogo e sangue':'fantasia epica historico','trocas macabras':'terror suspense','rapido e devagar':'psicologico naoficcao','you':'suspense policial psicologico','voce me ama':'suspense policial psicologico','corpos ocultos':'suspense policial psicologico','guerra da papoula':'fantasia epica','a danca da morte':'terror apocalipse fantasia ficcao','o pistoleiro':'fantasia faroeste aventura','a escolha dos tres':'fantasia faroeste aventura','terras devastadas':'fantasia faroeste aventura','mago e vidro':'fantasia faroeste aventura','o vento pela fechadura':'fantasia faroeste aventura','lobos de calla':'fantasia faroeste aventura','cancao de susannah':'fantasia faroeste aventura','a torre negra':'fantasia faroeste aventura'};
+const GENEROS={terror:['Terror',['terror','horror']],suspense:['Suspense',['suspense','thriller']],policial:['Policial e mistério',['policial','misterio','crime','detetive']],fantasia:['Fantasia',['fantasia']],epica:['Fantasia épica',['fantasia epica','epica','epico']],ficcao:['Ficção científica',['ficcao cientifica','ficcao','sci fi','scifi','science fiction']],romance:['Romance',['romance']],aventura:['Aventura',['aventura']],historico:['Histórico',['historico','historia','history']],faroeste:['Faroeste',['faroeste','western','velho oeste']],vampiros:['Vampiros',['vampiro','vampiros']],apocalipse:['Pós-apocalíptico',['apocalipse','apocaliptico','distopia']],psicologico:['Psicológico',['psicologico','psicologia']],drama:['Drama',['drama','dramatico']],naoficcao:['Não ficção',['nao ficcao','nonfiction','non fiction']]};
+const GEN_FICHA={'nevoeiro':'terror ficcao suspense drama','garota exemplar':'suspense policial psicologico drama','a sombra dos deuses':'fantasia epica aventura','a fome dos deuses':'fantasia epica aventura','fumaca e pedra':'fantasia epica','o nome do vento':'fantasia epica aventura','o temor do sabio':'fantasia epica aventura','a maldicao de salem':'terror vampiros suspense','fogo e sangue':'fantasia epica historico drama','trocas macabras':'terror suspense','rapido e devagar':'psicologico naoficcao','you':'suspense policial psicologico','voce me ama':'suspense policial psicologico','corpos ocultos':'suspense policial psicologico','guerra da papoula':'fantasia epica','a danca da morte':'terror apocalipse fantasia ficcao','o pistoleiro':'fantasia faroeste aventura','a escolha dos tres':'fantasia faroeste aventura','terras devastadas':'fantasia faroeste aventura','mago e vidro':'fantasia faroeste aventura','o vento pela fechadura':'fantasia faroeste aventura','lobos de calla':'fantasia faroeste aventura','cancao de susannah':'fantasia faroeste aventura','a torre negra':'fantasia faroeste aventura'};
 function fichaDe(b){
   const limpo=t=>fold(t).replace(/&/g,' e ').replace(/[^a-z0-9]+/g,' ').trim();
   const nomes=[b.title,b.file].map(t=>' '+limpo(t||'')+' ');
@@ -939,9 +939,10 @@ function perguntarSair(){
   dlgSaida=h('div',{class:'sd'},box,cv);document.body.append(dlgSaida);
   let ocupado=false;
   sair.onclick=()=>{
-    if(ocupado)return;saindo=true;try{window.close()}catch(e){}
-    history.go(-2);
-    setTimeout(()=>{saindo=false;if(dlgSaida){dlgSaida.remove();dlgSaida=null;toast('Para sair, feche o app pela lista de apps recentes')}},800);
+    if(ocupado)return;ocupado=true;saindo=1;try{window.close()}catch(e){}
+    /* volta até a primeira entrada do histórico e depois mais uma: no app instalado isso fecha o app */
+    history.back();
+    setTimeout(()=>{if(saindo){saindo=false;ocupado=false;if(dlgSaida){dlgSaida.remove();dlgSaida=null;toast('Não consegui fechar sozinho. Feche o app pela lista de apps recentes')}}},1500);
   };
   cont.onclick=()=>{
     if(ocupado)return;ocupado=true;
@@ -990,7 +991,7 @@ function voltarSistema(){
   perguntarSair();
 }
 try{if(window.top!==window)throw 0;history.replaceState({castelo:0},'');history.pushState({castelo:1},'');
-addEventListener('popstate',()=>{if(saindo)return;history.pushState({castelo:1},'');voltarSistema()})}catch(e){}
+addEventListener('popstate',()=>{if(saindo){if(saindo===1){saindo=2;history.back()}return}history.pushState({castelo:1},'');voltarSistema()})}catch(e){}
 const addBtn=()=>btn('Adicionar livros',()=>$('pick').click(),'main');
 const emptyShelf=()=>h('div',{class:'panel'},h('h3',null,'Sua estante está vazia'),h('p',null,'Adicione arquivos EPUB ou PDF do seu aparelho. Eles ficam salvos neste navegador.'),h('div',{class:'acts'},addBtn(),btn('Ver um livro de exemplo',addSample)));
 function esmaecer(){const t=$('scroll').scrollTop;document.querySelector('header.top')?.style.setProperty('--f',String(Math.max(0,1-t/90)))}
@@ -1009,10 +1010,6 @@ function renderMain(){
     const found=all().filter(b=>{const s=fold(b.title+' '+b.author);return words.every(w=>s.includes(w))});
     const gids=generosDaBusca(query),porGen=gids.map(id=>[id,all().filter(b=>gensOf(b).has(id)&&!found.includes(b))]).filter(([,l])=>l.length);
     const diretos=gids.flatMap(id=>all().filter(b=>gensOf(b).has(id)));
-    if(!words.length){
-      const disp=Object.entries(GENEROS).filter(([id])=>all().some(b=>gensOf(b).has(id)));
-      if(disp.length)m.append(h('div',{class:'s'},'Gêneros na sua estante'),h('div',{class:'chips'},disp.map(([id,[nome]])=>h('button',{type:'button',class:'btn chip',onclick:()=>{query=nome;render();$('q').focus()}},nome))));
-    }
     if(gids.length){
       const vistos=new Set();
       for(const id of gids){
