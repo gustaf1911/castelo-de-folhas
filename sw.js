@@ -1,21 +1,15 @@
-const V='castelo-v46';
-const CDN=['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'];
-self.addEventListener('install',e=>{
-  e.waitUntil((async()=>{
-    const c=await caches.open(V);
-    await c.addAll(['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png']).catch(()=>{});
-    await Promise.all(CDN.map(u=>fetch(u,{mode:'no-cors'}).then(r=>c.put(u,r)).catch(()=>{})));
-    self.skipWaiting();
-  })());
-});
-self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V)await caches.delete(k);await self.clients.claim()})())});
-self.addEventListener('fetch',e=>{
-  const q=e.request;if(q.method!=='GET')return;
-  e.respondWith((async()=>{
-    const c=await caches.open(V),hit=await c.match(q,{ignoreSearch:q.mode==='navigate'});
-    const rede=fetch(q).then(r=>{if(r&&(r.ok||r.type==='opaque'))c.put(q,r.clone());return r}).catch(()=>null);
-    if(hit){e.waitUntil(rede);return hit}
-    const r=await rede;
-    return r||(q.mode==='navigate'?await c.match('./index.html'):Response.error());
-  })());
+const CACHE = 'ordem-v8';
+const FILES = ['./', './index.html', './capa.jpg', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  if (url.origin !== location.origin) return;
+  /* Sempre tenta a rede primeiro, ignorando o cache do navegador, e só usa a cópia guardada se estiver sem internet. */
+  e.respondWith(
+    fetch(e.request, { cache: 'no-cache' })
+      .then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })
+      .catch(() => caches.match(e.request).then(m => m || caches.match('./index.html')))
+  );
 });
