@@ -65,6 +65,57 @@ html.madeira nav button,html.madeira nav button[aria-current=page]{color:#FFF1D6
 html.madeira .btn,html.madeira .tools .btn.main,html.madeira #q,html.madeira select,html.madeira input:not([type=checkbox]),html.madeira textarea,html.madeira #intro button{color:#FFF1D6}
 html.madeira .btn.main,html.madeira .abas button[aria-selected=true]{color:#2a150b}
 html.madeira ::placeholder{color:rgba(255,241,214,.6)}
+.estilos{display:grid;gap:10px}
+.estilos .btn{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
+.estilos .btn small{font-weight:400;opacity:.75;font-size:14px}
+.estilos .btn.sel{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+html.madeira .estilos .btn.sel{background:linear-gradient(180deg,#F6CB74,#DDA650);border-color:#F6CB74;color:#2a150b}
+/* interface 3: branco neumórfico (White Neumorphism) */
+html.branco{--mb:#e6eaf0;--ml:#ffffff;--md:#b9c1ce;--mt:#3a4256;--mm:#6b7489;--mo:#4a6fa5;--mo2:#3b5f98;
+--bg:var(--mb);--bar:var(--mb);--surface:var(--mb);--line:rgba(120,130,150,.22);--fg:var(--mt);--muted:var(--mm);--accent:var(--mo);--on-accent:#fff;--danger:#c4554a;color-scheme:light;
+--rs:8px 8px 18px var(--md),-8px -8px 18px var(--ml);--rp:4px 4px 9px var(--md),-4px -4px 9px var(--ml);--is:inset 4px 4px 9px var(--md),inset -4px -4px 9px var(--ml)}
+html.branco body,html.branco .screen{background:linear-gradient(145deg,#eef1f6,#e1e6ee);color:var(--mt)}
+html.branco :is(#app,.screen) :is(h1,h2){color:var(--mt)}
+html.branco header.top{background:rgba(230,234,240,.92);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 6px 14px rgba(185,193,206,.55)}
+html.branco header h1,html.branco header h1.marca,html.branco header h1.brand{color:var(--mo2);text-shadow:1px 1px 1px var(--ml),-1px -1px 1px rgba(185,193,206,.6)}
+html.branco header .icon,html.branco .dots{background:var(--mb);color:var(--mt);box-shadow:var(--rp);text-shadow:none}
+html.branco header .icon:hover{background:var(--mb)}
+html.branco header .icon:active,html.branco .dots:active{box-shadow:var(--is)}
+html.branco #q,html.branco header #q{background:var(--mb);border:0;border-radius:24px;color:var(--mt);box-shadow:var(--is);-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:none}
+html.branco ::placeholder,html.branco header #q::placeholder{color:rgba(58,66,86,.5);opacity:1}
+html.branco .cover{box-shadow:7px 9px 16px var(--md),-5px -5px 12px var(--ml)}
+html.branco .hero,html.branco .panel,html.branco .char{background:var(--mb);border:0;border-radius:22px;box-shadow:var(--rs)}
+html.branco .sheet .char{background:var(--mb);box-shadow:var(--is)}
+html.branco .list .card,html.branco .item{border-bottom-color:rgba(120,130,150,.22)}
+html.branco .bar{background:var(--mb);box-shadow:inset 2px 2px 4px var(--md),inset -2px -2px 4px var(--ml)}
+html.branco .bar i{background:linear-gradient(90deg,#6f93c7,var(--mo))}
+html.branco .t{color:var(--mt)}
+html.branco :is(#app,.screen,.sheet) .icon{color:var(--mt)}
+html.branco :is(#app,.screen,.sheet) .btn,html.branco .tools .btn.main{background:var(--mb);border:0;border-radius:16px;color:var(--mt);box-shadow:var(--rp)}
+html.branco :is(#app,.screen,.sheet) .btn:active{box-shadow:var(--is)}
+html.branco :is(#app,.screen,.sheet) .btn.main{color:var(--mo2)}
+html.branco .btn.danger{color:var(--danger)}
+html.branco :is(#app,.screen,.sheet) .estilos .btn.sel{box-shadow:var(--is);color:var(--mo2);background:var(--mb);border:0}
+html.branco .abas button{background:var(--mb);border:0;border-radius:14px;color:var(--mt);box-shadow:var(--rp)}
+html.branco .abas button[aria-selected=true]{background:var(--mb);color:var(--mo2);box-shadow:var(--is)}
+html.branco :is(#app,.screen,.sheet) :is(select,input:not([type=checkbox]),textarea){background:var(--mb);border:0;border-radius:14px;color:var(--mt);box-shadow:var(--is)}
+html.branco :is(#app,.screen,.sheet) input[type=range]{box-shadow:none;background:transparent;accent-color:var(--mo)}
+html.branco nav{background:var(--mb);border-top:0;box-shadow:0 -6px 16px rgba(185,193,206,.6)}
+html.branco nav button{color:var(--mm);border-radius:14px}
+html.branco nav svg{color:var(--mm)}
+html.branco nav button[aria-current=page]{background:var(--mb);color:var(--mo2);box-shadow:var(--is)}
+html.branco nav button[aria-current=page] svg{color:var(--mo2)}
+html.branco .sheet{background:rgba(90,100,120,.35)}
+html.branco .sheet>div{background:var(--mb);border:0;color:var(--mt);box-shadow:0 -8px 22px rgba(90,100,120,.3),inset 0 1px 0 var(--ml)}
+html.branco .switch input,html.branco .panel .switch input,html.branco .sheet .switch input{background:var(--mb);border:0;box-shadow:var(--is)}
+html.branco .switch input::before{background:var(--mb);box-shadow:3px 3px 6px var(--md),-2px -2px 5px var(--ml)}
+html.branco .switch input:checked,html.branco .panel .switch input:checked,html.branco .sheet .switch input:checked{background:var(--mb);box-shadow:var(--is)}
+html.branco .switch input:checked::before{background:var(--mo)}
+html.branco .mg-ck{border-color:var(--mm);color:var(--mm)}
+html.branco .mg-it.on .mg-ck,html.branco .mg-it.part .mg-ck{background:var(--mo);border-color:var(--mo2);color:#fff}
+html.branco .mg-it.on .mg-cv .cover{outline:2px solid var(--mo)}
+html.branco .lido,html.branco .lido-t{color:var(--mo2)}
+html.branco #toast{background:var(--mb);color:var(--mt);box-shadow:var(--rs)}
 </style>
 <title>Castelo de Folhas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -74,7 +125,7 @@ html.madeira ::placeholder{color:rgba(255,241,214,.6)}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&family=Gelasio:ital,wght@0,400..700;1,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&family=Gelasio:ital,wght@0,400..700;1,400..700&family=Cormorant+Garamond:ital,wght@0,400..700;1,400..700&family=Bodoni+Moda:ital,wght@0,400..700;1,400..700&family=Cinzel:wght@400..700&display=swap">
 <style>
 /* Layout: estante escura, capas em destaque, barra inferior de três itens */
 :root{color-scheme:dark;--bg:#191919;--bar:#191919;--surface:#2a2a2a;--line:#3a3a3a;--fg:#f2f2f2;--muted:#b4b4b4;--accent:#ececec;--on-accent:#1a1a1a;--danger:#f08a7e;
@@ -429,6 +480,9 @@ const FONTES={serif:['Lora',"var(--book)",'Lora'],
 times:['Times New Roman',"'Times New Roman',Times,Tinos,serif",'Tinos'],
 georgia:['Georgia',"Georgia,Gelasio,serif",'Gelasio'],
 palatino:['Palatino',"Palatino,'Palatino Linotype','Book Antiqua','TeX Gyre Pagella',serif",null],
+cormorant:['Cormorant Garamond',"'Cormorant Garamond',Garamond,serif",'Cormorant Garamond'],
+bodoni:['Bodoni',"'Bodoni Moda','Bodoni 72',Didot,serif",'Bodoni Moda'],
+cinzel:['Cinzel',"Cinzel,'Trajan Pro',serif",'Cinzel'],
 sans:['Sem serifa',"system-ui,sans-serif",null]};
 const fonte=()=>FONTES[prefs.font]||FONTES.serif;
 let prefs={font:'serif',size:18,line:1.6,margin:22,theme:'dark',view:'grid',sort:'recent',flip:false,brilho:100,luz:'normal'};
@@ -438,7 +492,8 @@ const savePrefs=()=>{try{localStorage.setItem('estante-prefs',JSON.stringify(pre
 let tentouTela=false;
 const telaCheia=()=>{try{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}};
 document.addEventListener('pointerup',()=>{if(!tentouTela){tentouTela=true;telaCheia()}},{passive:true});
-const aplicarMadeira=()=>{const on=prefs.madeira!==false;document.documentElement.classList.toggle('madeira',on);document.querySelector('meta[name=theme-color]')?.setAttribute('content',on?'#2a150b':'#191919')};
+const estiloAtual=()=>(['biblioteca','simples','branco'].includes(prefs.estilo)?prefs.estilo:(prefs.madeira===false?'simples':'biblioteca'));
+const aplicarMadeira=()=>{const e=estiloAtual(),c=document.documentElement.classList;c.toggle('madeira',e==='biblioteca');c.toggle('branco',e==='branco');document.querySelector('meta[name=theme-color]')?.setAttribute('content',{biblioteca:'#2a150b',branco:'#e6eaf0',simples:'#191919'}[e])};
 aplicarMadeira();
 if(!prefs.kindle){prefs.theme='sepia';prefs.kindle=true;savePrefs()}
 
@@ -1016,7 +1071,7 @@ function renderMain(){
         lista();
         return h('div',{class:'panel'},h('h3',null,'Gerenciar livros'),books.size>6?busca:null,caixa);
       },
-      aparencia:()=>h('div',{class:'panel'},h('h3',null,'Aparência da leitura / Interface'),h('label',{class:'switch'},'Ver em lista',h('input',{id:'set-lista',type:'checkbox',role:'switch',checked:prefs.view==='list',onchange:e=>{prefs.view=e.target.checked?'list':'grid';savePrefs()}})),h('label',{class:'switch'},'Fundo escuro',h('input',{id:'set-madeira',type:'checkbox',role:'switch',checked:prefs.madeira!==false,onchange:e=>{prefs.madeira=e.target.checked;savePrefs();aplicarMadeira()}})),settings(()=>{})),
+      aparencia:()=>h('div',{class:'panel'},h('h3',null,'Aparência da leitura / Interface'),h('label',{class:'switch'},'Ver em lista',h('input',{id:'set-lista',type:'checkbox',role:'switch',checked:prefs.view==='list',onchange:e=>{prefs.view=e.target.checked?'list':'grid';savePrefs()}})),h('div',{class:'estilos',role:'radiogroup','aria-label':'Estilo da interface'},[['biblioteca','Biblioteca gótica','madeira e ouro'],['simples','Escuro simples','cinza'],['branco','Branco neumórfico','claro']].map(([k,n,d])=>h('button',{type:'button',role:'radio','aria-checked':String(estiloAtual()===k),class:'btn'+(estiloAtual()===k?' sel':''),onclick:()=>{prefs.estilo=k;savePrefs();aplicarMadeira();renderMain()}},n,h('small',null,d)))),settings(()=>{})),
       backup:()=>{
         const exp=btn('Salvar backup',()=>exportBackup(exp),'main');exp.disabled=!downloads||!books.size;
         return h('div',null,h('div',{class:'panel'},h('h3',null,'Sincronizar aparelhos'),h('p',null,'A sincronização é manual. Salve o backup em um aparelho e restaure no outro. Ele leva livros, progresso, marcações, sinopses e personagens.'),h('div',{class:'acts'},exp,btn('Restaurar backup',()=>$('pickbk').click())),dlReady&&!downloads?h('p',null,'Salvar arquivos não está disponível nesta visualização. Abra o app em claude.ai no navegador.'):null),
