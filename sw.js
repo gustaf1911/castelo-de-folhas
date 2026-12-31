@@ -1,9 +1,9 @@
-const V='castelo-v60';
+const V='castelo-v61';
 const CDN=['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'];
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{
     const c=await caches.open(V);
-    await c.addAll(['./','./index.html','./manifest.webmanifest','./castelo-icon-192.png','./castelo-icon-512.png']).catch(()=>{});
+    await c.addAll(['./','./index.html','./manifest.webmanifest','./castelo-logo-192.png','./castelo-logo-512.png']).catch(()=>{});
     await Promise.all(CDN.map(u=>fetch(u,{mode:'no-cors'}).then(r=>c.put(u,r)).catch(()=>{})));
     self.skipWaiting();
   })());
